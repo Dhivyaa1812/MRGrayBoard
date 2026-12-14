@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const API_URL = '/api';
+// VITE_API_URL should be the backend's base URL (e.g. https://mr-gray-board-backend.onrender.com)
+// Leave it unset for local dev / same-origin deployments to keep using the relative /api path.
+const API_URL = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL}/api`
+  : '/api';
 
 const api = axios.create({
   baseURL: API_URL,

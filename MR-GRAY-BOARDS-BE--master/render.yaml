@@ -1,0 +1,26 @@
+# Render Blueprint (optional reference) for the MR GRAY BOARD backend.
+# You can use this to create the service via "New +" -> "Blueprint" in Render,
+# or just set these same env vars manually on an existing Web Service.
+services:
+  - type: web
+    name: mr-gray-board-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/auth/check
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_APP_PASSWORD
+        sync: false

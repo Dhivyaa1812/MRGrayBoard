@@ -10,50 +10,58 @@ import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class EmailService {
-    
-    // ===== UPDATE THESE WITH YOUR GMAIL CREDENTIALS =====
-    private static final String FROM_EMAIL = "jeeva8work@gmail.com";
-    private static final String PASSWORD = "rzky pigk dhii pxmj";
-    
-    private final Session session;
+
+    @Value("${app.email.from:}")
+    private String fromEmail;
+
+    @Value("${app.email.app-password:}")
+    private String appPassword;
+
+    private Session session;
     private final ConcurrentHashMap<String, OtpData> otpStore = new ConcurrentHashMap<>();
-    
+
     private static class OtpData {
         String otp;
         long timestamp;
         int attempts;
-        
+
         OtpData(String otp) {
             this.otp = otp;
             this.timestamp = System.currentTimeMillis();
             this.attempts = 0;
         }
     }
-    
-    public EmailService() {
+
+    @jakarta.annotation.PostConstruct
+    private void initSession() {
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
         props.put("mail.smtp.host", "smtp.gmail.com");
         props.put("mail.smtp.port", "587");
-        
+
         this.session = Session.getInstance(props, new Authenticator() {
             @Override
             protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(FROM_EMAIL, PASSWORD);
+                return new PasswordAuthentication(fromEmail, appPassword);
             }
         });
     }
-    
+
     public void sendEmail(String toEmail, String subject, String body) {
+        if (fromEmail == null || fromEmail.isBlank() || appPassword == null || appPassword.isBlank()) {
+            System.err.println("Email not sent to " + toEmail + ": EMAIL_FROM/EMAIL_APP_PASSWORD not configured");
+            return;
+        }
         try {
             Message message = new MimeMessage(session);
-            message.setFrom(new InternetAddress(FROM_EMAIL));
+            message.setFrom(new InternetAddress(fromEmail));
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail));
             message.setSubject(subject);
             message.setText(body);
@@ -116,15 +124,3 @@ public class EmailService {
         sendEmail(email, subject, body);
     }
 }
-
-/*
- * ===== HOW TO GET GMAIL APP PASSWORD =====
- * 
- * 1. Go to your Google Account -> myaccount.google.com
- * 2. Click "Security"
- * 3. Under "How you sign in to Google" -> enable 2-Step Verification
- * 4. Search "App Passwords" in the search bar
- * 5. Select App = "Mail", Device = "Other" -> type "InvoiceSystem"
- * 6. Click Generate -> copy the 16-character password
- * 7. Paste that password in PASSWORD field above
- */
