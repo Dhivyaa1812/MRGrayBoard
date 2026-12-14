@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "invoice-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "D:\\MR gray board\\MR_GRAY_BOARD_FE-main", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}
